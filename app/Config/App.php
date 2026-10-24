@@ -199,4 +199,25 @@ class App extends BaseConfig
      * @see http://www.w3.org/TR/CSP/
      */
     public bool $CSPEnabled = false;
+
+        /**
+     * baseURL otomatis mengikuti alamat yang dibuka (localhost atau link tunnel Cloudflare).
+     * Host selain yang ada di daftar ini tetap memakai app.baseURL dari .env.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        $host = $_SERVER['HTTP_HOST'] ?? '';
+        if (PHP_SAPI === 'cli' || $host === '') {
+            return;
+        }
+
+        if (preg_match('/^[a-z0-9-]+(\.[a-z0-9-]+)*\.trycloudflare\.com$/i', $host)) {
+            $this->baseURL = 'https://' . strtolower($host) . '/';
+        } elseif (preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/i', $host)) {
+            $this->baseURL = 'http://' . strtolower($host) . '/';
+        }
+    }
+
 }
