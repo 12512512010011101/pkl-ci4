@@ -1,19 +1,47 @@
 <?= $this->extend('layout') ?>
 <?= $this->section('content') ?>
 <?php
-$isSiswa = session('role') === 'siswa';
-$isPemb  = session('role') === 'pembimbing';
-$chip    = static fn ($st) => $st === 'hadir' ? 'chip-ok' : ($st === 'izin' ? 'chip-info' : 'chip-mid');
+$isSiswa  = session('role') === 'siswa';
+$showUser = ! $isSiswa; // pembimbing/admin: baris berisi nama siswa
+
+$hariNama  = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+$bulanNama = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+$tglPanjang = static function (string $d) use ($hariNama, $bulanNama) {
+    $t = strtotime($d);
+    return $hariNama[(int) date('w', $t)] . ', ' . date('j', $t) . ' ' . $bulanNama[(int) date('n', $t)] . ' ' . date('Y', $t);
+};
+$jam = static fn ($v) => $v ? substr($v, 0, 5) : '-';
+$durasi = static function ($in, $out) {
+    if (! $in || ! $out) return '-';
+    $a = strtotime('1970-01-01 ' . $in);
+    $b = strtotime('1970-01-01 ' . $out);
+    if ($b <= $a) return '-';
+    $m = (int) (($b - $a) / 60);
+    return intdiv($m, 60) . 'j ' . ($m % 60) . 'm';
+};
+$chip = static fn ($st) => $st === 'hadir' ? 'chip-ok' : ($st === 'izin' ? 'chip-info' : 'chip-mid');
 
 $sum = ['hadir' => 0, 'izin' => 0, 'sakit' => 0];
 foreach ($rows as $x) { if (isset($sum[$x['status']])) $sum[$x['status']]++; }
+$total = count($rows);
+$pct   = $total ? (int) round($sum['hadir'] / $total * 100) : 0;
+
+// Kelompokkan: pembimbing per tanggal, siswa per bulan
+$groups = [];
+foreach ($rows as $r) {
+    $k = $showUser ? $r['date'] : substr($r['date'], 0, 7);
+    $groups[$k][] = $r;
+}
+$today_str = date('Y-m-d');
+$cols = $showUser ? 'att-cols-user' : 'att-cols-self';
 ?>
 
 <div class="page-head">
     <div>
         <h4 class="mb-0">Absensi</h4>
-        <small><?= $isSiswa ? 'Absen masuk dan pulang, lengkap dengan riwayatmu' : 'Riwayat absensi siswa bimbingan' ?></small>
+        <small><?= $isSiswa ? 'Absen masuk dan pulang, lengkap dengan riwayatmu' : 'Pantau kehadiran siswa bimbingan' ?></small>
     </div>
+    <span class="chip chip-brand">📅 <?= $tglPanjang($today_str) ?></span>
 </div>
 
 <?php if ($isSiswa): ?>
@@ -35,14 +63,14 @@ foreach ($rows as $x) { if (isset($sum[$x['status']])) $sum[$x['status']]++; }
                         <?php endif ?>
                     </div>
 
-                    <div class="d-flex gap-2">
+                    <div class="d-flex gap-2 time-wrap">
                         <div class="time-box">
                             <div class="stat-label">Masuk</div>
-                            <strong><?= $today ? esc($today['check_in'] ?? '-') : '-' ?></strong>
+                            <strong><?= $today ? esc($jam($today['check_in'])) : '-' ?></strong>
                         </div>
                         <div class="time-box">
                             <div class="stat-label">Pulang</div>
-                            <strong><?= $today ? esc($today['check_out'] ?? '-') : '-' ?></strong>
+                            <strong><?= $today ? esc($jam($today['check_out'])) : '-' ?></strong>
                         </div>
                     </div>
 
@@ -57,100 +85,137 @@ foreach ($rows as $x) { if (isset($sum[$x['status']])) $sum[$x['status']]++; }
             <?php endif ?>
         </div>
     </div>
-
-    <div class="row g-3 mb-4">
-        <div class="col-4"><div class="stat-card">
-            <div class="stat-icon i-ok">✅</div>
-            <div><div class="stat-label">Hadir</div><div class="stat-num"><?= $sum['hadir'] ?></div></div>
-        </div></div>
-        <div class="col-4"><div class="stat-card">
-            <div class="stat-icon i-info">📝</div>
-            <div><div class="stat-label">Izin</div><div class="stat-num"><?= $sum['izin'] ?></div></div>
-        </div></div>
-        <div class="col-4"><div class="stat-card">
-            <div class="stat-icon i-mid">🤒</div>
-            <div><div class="stat-label">Sakit</div><div class="stat-num"><?= $sum['sakit'] ?></div></div>
-        </div></div>
-    </div>
 <?php endif ?>
 
-<div class="card">
+<!-- Ringkasan -->
+<div class="row g-3 mb-4">
+    <div class="<?= $isSiswa ? 'col-4' : 'col-6 col-lg-3' ?>"><div class="stat-card">
+        <div class="stat-icon i-ok">✅</div>
+        <div><div class="stat-label">Hadir</div><div class="stat-num"><?= $sum['hadir'] ?></div></div>
+    </div></div>
+    <div class="<?= $isSiswa ? 'col-4' : 'col-6 col-lg-3' ?>"><div class="stat-card">
+        <div class="stat-icon i-info">📝</div>
+        <div><div class="stat-label">Izin</div><div class="stat-num"><?= $sum['izin'] ?></div></div>
+    </div></div>
+    <div class="<?= $isSiswa ? 'col-4' : 'col-6 col-lg-3' ?>"><div class="stat-card">
+        <div class="stat-icon i-mid">🤒</div>
+        <div><div class="stat-label">Sakit</div><div class="stat-num"><?= $sum['sakit'] ?></div></div>
+    </div></div>
+    <?php if (! $isSiswa): ?>
+        <div class="col-6 col-lg-3"><div class="stat-card">
+            <div class="stat-icon i-brand">📊</div>
+            <div class="flex-fill min-w-0">
+                <div class="stat-label">Tingkat kehadiran</div>
+                <div class="stat-num"><?= $pct ?>%</div>
+                <div class="pbar mt-1"><span class="<?= $pct >= 80 ? 'ok' : ($pct >= 60 ? 'mid' : 'low') ?>" style="width: <?= $pct ?>%"></span></div>
+            </div>
+        </div></div>
+    <?php endif ?>
+</div>
+
+<div class="card att-card">
     <div class="toolbar">
         <div class="search-box">
-            <input type="search" id="cari" class="form-control" placeholder="<?= $isPemb ? 'Cari nama siswa, tanggal, atau status...' : 'Cari tanggal atau status...' ?>">
+            <input type="search" id="cari" class="form-control" placeholder="<?= $showUser ? 'Cari nama siswa, tanggal, atau catatan...' : 'Cari tanggal atau catatan...' ?>">
         </div>
-        <span class="chip chip-brand" id="hitung"><?= count($rows) ?> data</span>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="pill active" data-filter="semua">Semua</button>
+            <button type="button" class="pill" data-filter="hadir">Hadir</button>
+            <button type="button" class="pill" data-filter="izin">Izin</button>
+            <button type="button" class="pill" data-filter="sakit">Sakit</button>
+            <span class="chip chip-brand" id="hitung"><?= $total ?> data</span>
+        </div>
     </div>
 
-    <!-- Tabel (PC) -->
-    <div class="table-responsive d-none d-md-block">
-        <table class="table align-middle mb-0">
-            <thead><tr><th>Tanggal</th><?php if ($isPemb): ?><th>Siswa</th><?php endif ?><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr></thead>
-            <tbody>
-            <?php foreach ($rows as $r): ?>
-                <tr class="cari-item" data-cari="<?= esc(mb_strtolower($r['date'] . ' ' . ($r['name'] ?? '') . ' ' . $r['status'] . ' ' . ($r['note'] ?? '')), 'attr') ?>">
-                    <td class="text-nowrap fw-semibold"><?= esc($r['date']) ?></td>
-                    <?php if ($isPemb): ?>
-                        <td>
-                            <div class="row-user">
-                                <div class="avatar"><?= esc(strtoupper(mb_substr($r['name'], 0, 1))) ?></div>
-                                <span class="text-truncate"><?= esc($r['name']) ?></span>
-                            </div>
-                        </td>
-                    <?php endif ?>
-                    <td><?= esc($r['check_in'] ?? '-') ?></td>
-                    <td><?= esc($r['check_out'] ?? '-') ?></td>
-                    <td><span class="chip <?= $chip($r['status']) ?>"><?= esc($r['status']) ?></span></td>
-                    <td class="text-muted"><?= esc($r['note']) ?></td>
-                </tr>
-            <?php endforeach ?>
-            <?php if (! $rows): ?>
-                <tr><td colspan="<?= $isPemb ? 6 : 5 ?>"><div class="empty"><div class="big">🗓</div>Belum ada data absensi.</div></td></tr>
-            <?php endif ?>
-            </tbody>
-        </table>
-    </div>
+    <?php if ($rows): ?>
+        <div class="att-head <?= $cols ?>">
+            <div><?= $showUser ? 'Siswa' : 'Tanggal' ?></div>
+            <div>Masuk</div><div>Pulang</div><div>Durasi</div><div>Status</div><div>Catatan</div>
+        </div>
 
-    <!-- Kartu (HP) -->
-    <div class="d-md-none">
-        <?php foreach ($rows as $r): ?>
-            <div class="student-item cari-item" data-cari="<?= esc(mb_strtolower($r['date'] . ' ' . ($r['name'] ?? '') . ' ' . $r['status'] . ' ' . ($r['note'] ?? '')), 'attr') ?>">
-                <div class="d-flex justify-content-between align-items-center gap-2">
-                    <div class="min-w-0">
-                        <div class="fw-semibold"><?= esc($r['date']) ?></div>
-                        <?php if ($isPemb): ?><div class="small text-muted text-truncate"><?= esc($r['name']) ?></div><?php endif ?>
+        <?php foreach ($groups as $key => $list):
+            $gs = ['hadir' => 0, 'izin' => 0, 'sakit' => 0];
+            foreach ($list as $x) { if (isset($gs[$x['status']])) $gs[$x['status']]++; }
+        ?>
+            <div class="day-group">
+                <div class="day-head">
+                    <span>
+                        <?= $showUser ? $tglPanjang($key) : $bulanNama[(int) substr($key, 5, 2)] . ' ' . substr($key, 0, 4) ?>
+                        <?php if ($showUser && $key === $today_str): ?><span class="chip chip-brand ms-1">Hari ini</span><?php endif ?>
+                    </span>
+                    <span class="day-sum">
+                        <?= $gs['hadir'] ?> hadir<?= $gs['izin'] ? ' &middot; ' . $gs['izin'] . ' izin' : '' ?><?= $gs['sakit'] ? ' &middot; ' . $gs['sakit'] . ' sakit' : '' ?>
+                    </span>
+                </div>
+
+                <?php foreach ($list as $r): $t = strtotime($r['date']); ?>
+                    <div class="att-row <?= $cols ?>"
+                         data-status="<?= esc($r['status'], 'attr') ?>"
+                         data-cari="<?= esc(mb_strtolower($r['date'] . ' ' . ($r['name'] ?? '') . ' ' . $r['status'] . ' ' . ($r['note'] ?? '')), 'attr') ?>">
+                        <div class="c-main">
+                            <?php if ($showUser): ?>
+                                <div class="row-user">
+                                    <div class="avatar"><?= esc(strtoupper(mb_substr($r['name'], 0, 1))) ?></div>
+                                    <span class="fw-semibold text-truncate"><?= esc($r['name']) ?></span>
+                                </div>
+                            <?php else: ?>
+                                <div class="fw-semibold"><?= date('j', $t) . ' ' . substr($bulanNama[(int) date('n', $t)], 0, 3) ?></div>
+                                <small class="text-muted"><?= $hariNama[(int) date('w', $t)] ?></small>
+                            <?php endif ?>
+                        </div>
+                        <div class="c-time">
+                            <span class="c-in"><span class="lbl">Masuk</span><?= esc($jam($r['check_in'])) ?></span>
+                            <span class="c-out"><span class="lbl">Pulang</span><?= esc($jam($r['check_out'])) ?></span>
+                            <span class="c-dur"><span class="lbl">Durasi</span><?= esc($durasi($r['check_in'], $r['check_out'])) ?></span>
+                        </div>
+                        <div class="c-st"><span class="chip <?= $chip($r['status']) ?>"><?= esc($r['status']) ?></span></div>
+                        <div class="c-note"><?= esc($r['note']) ?></div>
                     </div>
-                    <span class="chip <?= $chip($r['status']) ?> flex-shrink-0"><?= esc($r['status']) ?></span>
-                </div>
-                <div class="d-flex gap-3 small text-muted mt-2">
-                    <span>Masuk: <b class="text-body"><?= esc($r['check_in'] ?? '-') ?></b></span>
-                    <span>Pulang: <b class="text-body"><?= esc($r['check_out'] ?? '-') ?></b></span>
-                </div>
-                <?php if (! empty($r['note'])): ?>
-                    <div class="small mt-2"><span class="text-muted">Catatan:</span> <?= esc($r['note']) ?></div>
-                <?php endif ?>
+                <?php endforeach ?>
             </div>
         <?php endforeach ?>
-        <?php if (! $rows): ?>
-            <div class="empty"><div class="big">🗓</div>Belum ada data absensi.</div>
-        <?php endif ?>
-    </div>
+
+        <div class="empty" id="kosong" style="display:none"><div class="big">🔎</div>Tidak ada data yang cocok.</div>
+    <?php else: ?>
+        <div class="empty"><div class="big">🗓</div>Belum ada data absensi.</div>
+    <?php endif ?>
 </div>
 
 <script>
 (function () {
-    var input = document.getElementById('cari');
+    var input  = document.getElementById('cari');
     var hitung = document.getElementById('hitung');
+    var pills  = document.querySelectorAll('.pill');
+    var status = 'semua';
     if (!input) return;
-    input.addEventListener('input', function () {
+
+    function terapkan() {
         var q = input.value.trim().toLowerCase();
         var tampil = 0;
-        document.querySelectorAll('.cari-item').forEach(function (el) {
-            var cocok = el.getAttribute('data-cari').indexOf(q) !== -1;
-            el.style.display = cocok ? '' : 'none';
-            if (cocok && el.tagName === 'TR') tampil++;
+        document.querySelectorAll('.att-row').forEach(function (el) {
+            var ok = el.getAttribute('data-cari').indexOf(q) !== -1 &&
+                     (status === 'semua' || el.getAttribute('data-status') === status);
+            el.style.display = ok ? '' : 'none';
+            if (ok) tampil++;
+        });
+        document.querySelectorAll('.day-group').forEach(function (g) {
+            var ada = false;
+            g.querySelectorAll('.att-row').forEach(function (el) { if (el.style.display !== 'none') ada = true; });
+            g.style.display = ada ? '' : 'none';
         });
         if (hitung) hitung.textContent = tampil + ' data';
+        var kosong = document.getElementById('kosong');
+        if (kosong) kosong.style.display = tampil ? 'none' : '';
+    }
+
+    input.addEventListener('input', terapkan);
+    pills.forEach(function (p) {
+        p.addEventListener('click', function () {
+            pills.forEach(function (x) { x.classList.remove('active'); });
+            p.classList.add('active');
+            status = p.getAttribute('data-filter');
+            terapkan();
+        });
     });
 })();
 </script>

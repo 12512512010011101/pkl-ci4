@@ -196,8 +196,57 @@ a.stat-card:hover { transform: translateY(-2px); border-color: var(--brand); }
 #geo-box .alert-warning { border-left-color: var(--mid); }
 #geo-box .alert-danger  { border-left-color: var(--low); }
 
+/* Filter status */
+.pill {
+  border: 1px solid var(--line); background: #fff; color: var(--muted);
+  border-radius: 999px; padding: .3rem .85rem; font-size: .8rem; font-weight: 600;
+  cursor: pointer; transition: .15s;
+}
+.pill:hover { border-color: var(--brand); color: var(--brand); }
+.pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* Daftar riwayat per kelompok */
+.att-card { overflow: hidden; }
+.att-head, .att-row { display: grid; align-items: center; gap: .75rem; padding: .8rem 1rem; }
+.att-cols-user { grid-template-columns: minmax(170px, 2fr) 70px 70px 90px 90px minmax(120px, 2fr); }
+.att-cols-self { grid-template-columns: 110px 70px 70px 90px 90px minmax(120px, 2fr); }
+.att-head {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--muted); font-weight: 600; background: #f9fafb;
+  border-bottom: 1px solid var(--line);
+}
+.att-row { border-top: 1px solid var(--line); transition: background .12s; }
+.att-row:hover { background: #fafbff; }
+.c-time { display: contents; }
+.c-time .lbl { display: none; }
+.c-note { color: var(--muted); font-size: .9rem; }
+.c-dur { color: var(--muted); }
+
+.day-head {
+  display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap;
+  padding: .55rem 1rem; background: var(--brand-soft);
+  border-top: 1px solid var(--line);
+  font-size: .8rem; font-weight: 700; color: var(--brand-dark);
+}
+.day-sum { font-weight: 500; color: var(--muted); }
+
+@media (max-width: 767.98px) {
+  .att-head { display: none; }
+  .att-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "main st" "time time" "note note";
+    gap: .4rem .75rem;
+  }
+  .c-main { grid-area: main; min-width: 0; }
+  .c-st   { grid-area: st; }
+  .c-time { grid-area: time; display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .85rem; font-weight: 600; }
+  .c-time .lbl { display: inline; font-weight: 400; color: var(--muted); margin-right: .3rem; }
+  .c-note { grid-area: note; }
+  .c-note:empty { display: none; }
+}
+
 @media (max-width: 575.98px) {
   .today-action { width: 100%; min-width: 0; }
+  .time-wrap { width: 100%; }
   .time-box { flex: 1; }
-  .today-card .d-flex.gap-2 { width: 100%; }
 }
