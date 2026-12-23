@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\ChartData;
 use App\Models\AttendanceModel;
 use App\Models\CompanyModel;
 use App\Models\JournalModel;
@@ -14,7 +15,12 @@ class Dashboard extends PklController
     public function index()
     {
         if ($this->isSiswa()) {
-            return view('dashboard/index', ['s' => $this->myStudent(), 'students' => [], 'stat' => []]);
+            $me = $this->myStudent();
+
+            return view('dashboard/index', [
+                's' => $me, 'students' => [], 'stat' => [],
+                'chart' => ChartData::build($me ? [(int) $me['id']] : []),
+            ]);
         }
 
         if (session('role') === 'admin') {
@@ -29,12 +35,15 @@ class Dashboard extends PklController
             'izin'   => model(LeaveModel::class)->whereIn('student_id', $ids)->where('status', 'pending')->countAllResults(),
         ];
 
-        return view('dashboard/index', ['s' => null, 'students' => $students, 'stat' => $stat]);
+        return view('dashboard/index', [
+            's' => null, 'students' => $students, 'stat' => $stat,
+            'chart' => ChartData::build($ids),
+        ]);
     }
 
     /**
      * Data dashboard admin (ringkasan seluruh sekolah).
-     * Variabel untuk view dashboard/admin: $stat, $mentors, $unassigned.
+     * Variabel untuk view dashboard/admin: $stat, $mentors, $unassigned, $chart.
      */
     private function adminData(): array
     {
@@ -61,6 +70,9 @@ class Dashboard extends PklController
             ->groupStart()->where('students.mentor_id', null)->orWhere('students.company_id', null)->groupEnd()
             ->orderBy('users.name')->findAll(10);
 
-        return ['stat' => $stat, 'mentors' => $mentors, 'unassigned' => $unassigned];
+        return [
+            'stat' => $stat, 'mentors' => $mentors, 'unassigned' => $unassigned,
+            'chart' => ChartData::build(null, 14, true),
+        ];
     }
 }

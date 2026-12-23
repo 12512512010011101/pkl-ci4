@@ -16,6 +16,11 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('attendance', 'Attendance::index');
     $routes->get('journals', 'Journals::index');
     $routes->get('leaves', 'Leaves::index');
+
+    // Profil sendiri: ubah nama dan ganti password
+    $routes->get('profile', 'Profile::index');
+    $routes->post('profile/update', 'Profile::update');
+    $routes->post('profile/password', 'Profile::password');
 });
 
 // Khusus siswa
@@ -41,6 +46,9 @@ $routes->group('', ['filter' => 'auth:pembimbing,admin'], static function ($rout
     $routes->get('companies/location/(:num)', 'Companies::location/$1');
     $routes->post('companies/location/(:num)', 'Companies::saveLocation/$1');
     $routes->post('companies/location/reset/(:num)', 'Companies::resetLocation/$1');
+
+    // Peta dan tabel titik absen per hari
+    $routes->get('monitoring/attendance', 'Monitoring::attendance');
 });
 
 // Khusus pembimbing
