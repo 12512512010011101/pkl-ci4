@@ -31,19 +31,27 @@ h1,h2,h3,h4,h5,h6 { font-weight: 700; letter-spacing: -.01em; }
 /* ===== Navbar ===== */
 .topbar { position: sticky; top: 0; z-index: 1030; background: #111827 !important; }
 .topbar .navbar-brand { letter-spacing: -.01em; }
-.topbar .navbar-collapse {
-  position: absolute; top: 100%; left: 0; right: 0;
-  background: #111827; padding: .75rem 1rem 1rem;
-  border-top: 1px solid rgba(255,255,255,.08);
-  box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.3);
+.topbar .navbar-toggler { border-color: rgba(255,255,255,.25); }
+
+/* Menu geser dari kiri (offcanvas), penuh dari atas sampai bawah */
+.side-menu {
+  --bs-offcanvas-width: 280px;
+  background: #111827;
+  color: #fff;
+  border-right: 0;
 }
-.menu-user { display: flex; align-items: center; gap: .5rem; padding-bottom: .75rem; margin-bottom: .5rem; border-bottom: 1px solid rgba(255,255,255,.1); }
-.topbar .nav-link { border-radius: .6rem; padding: .6rem .9rem; }
-.topbar .nav-link:hover { background: rgba(255,255,255,.08); }
-.topbar .nav-link.active { background: var(--brand); color: #fff; }
-@media (min-width: 768px) {
-  .topbar .navbar-collapse { left: auto; width: 280px; border-radius: 0 0 .75rem .75rem; }
+.side-menu .offcanvas-header { padding: 1rem 1.1rem; border-bottom: 1px solid rgba(255,255,255,.08); }
+.side-menu .offcanvas-body { display: flex; flex-direction: column; padding: 1rem; }
+.menu-user { display: flex; align-items: center; gap: .7rem; padding-bottom: 1rem; margin-bottom: .75rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+.side-nav .nav-link {
+  display: flex; align-items: center; gap: .7rem;
+  color: rgba(255,255,255,.75); border-radius: .65rem;
+  padding: .65rem .9rem; margin-bottom: .15rem;
 }
+.side-nav .nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+.side-nav .nav-link.active { background: var(--brand); color: #fff; }
+.side-ico { width: 1.4rem; text-align: center; }
+.side-logout { margin-top: auto; padding-top: 1rem; }
 
 /* ===== Kepala halaman ===== */
 .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.25rem; }
