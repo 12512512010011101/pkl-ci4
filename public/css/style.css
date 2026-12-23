@@ -304,3 +304,55 @@ a.stat-card:hover { transform: translateY(-2px); border-color: var(--brand); }
   .jr-date b { font-size: 1.1rem; }
   .jr-review .btn { flex: 1 1 45%; }
 }
+
+/* ===== Izin (tampilan) ===== */
+.i-low { background: var(--low-soft); }
+
+/* Filter status (sama dengan blok Absensi/Jurnal, aman kalau terdefinisi lagi) */
+.pill {
+  display: inline-block; border: 1px solid var(--line); background: #fff; color: var(--muted);
+  border-radius: 999px; padding: .3rem .85rem; font-size: .8rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: .15s;
+}
+.pill:hover { border-color: var(--brand); color: var(--brand); }
+.pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+.lv-tip {
+  padding: .7rem 1rem; border-radius: .8rem; background: var(--info-soft);
+  color: #075985; font-size: .88rem;
+}
+.lv-form { border-left: 5px solid var(--brand); }
+
+/* Daftar pengajuan */
+.lv-card { overflow: hidden; }
+.lv-head, .lv-row { display: grid; align-items: center; gap: .75rem; padding: .8rem 1rem; }
+.lv-cols-mentor { grid-template-columns: 130px minmax(150px, 1.5fr) 80px minmax(160px, 2fr) 110px 170px; }
+.lv-cols-siswa  { grid-template-columns: 130px 80px minmax(160px, 2fr) 110px; }
+.lv-head {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--muted); font-weight: 600; background: #f9fafb;
+  border-bottom: 1px solid var(--line);
+}
+.lv-row { border-top: 1px solid var(--line); border-left: 4px solid transparent; transition: background .12s; }
+.lv-row:hover { background: #fafbff; }
+.lv-pending  { border-left-color: var(--mid); background: #fffdf5; }
+.lv-pending:hover { background: #fffbeb; }
+.c-main, .c-body { display: contents; }
+.c-reason { overflow-wrap: anywhere; }
+.c-act { text-align: right; white-space: nowrap; }
+
+@media (max-width: 767.98px) {
+  .lv-head { display: none; }
+  .lv-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "main st" "body body" "act act";
+    gap: .5rem .75rem;
+  }
+  .c-main { display: flex; flex-direction: column; gap: .35rem; grid-area: main; min-width: 0; }
+  .c-body { display: flex; align-items: flex-start; gap: .6rem; grid-area: body; }
+  .c-st   { grid-area: st; }
+  .c-act  { grid-area: act; text-align: left; }
+  .c-act form { display: flex !important; gap: .5rem; }
+  .c-act .btn { flex: 1; }
+  .c-act.no-act { display: none; }
+}
