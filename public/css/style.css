@@ -158,3 +158,17 @@ a.stat-card:hover { transform: translateY(-2px); border-color: var(--brand); }
   .form-actions { flex-direction: column-reverse; }
   .form-actions .btn { width: 100%; }
 }
+
+/* ===== Tempat PKL (tampilan) ===== */
+.avatar-co { background: var(--info-soft); font-size: 1.15rem; }
+.avatar-co.avatar-lg { font-size: 1.5rem; }
+
+#loc-map { border-radius: .8rem; border: 1px solid var(--line); z-index: 0; }
+.loc-search-group .btn { white-space: nowrap; }
+
+@media (max-width: 575.98px) {
+  .loc-search-group { flex-wrap: wrap; }
+  .loc-search-group .form-control { flex: 1 1 100%; border-radius: .65rem !important; margin-bottom: .5rem; }
+  .loc-search-group .btn { flex: 1 1 auto; border-radius: .65rem !important; }
+  #loc-map { height: 320px !important; }
+}
