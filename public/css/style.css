@@ -411,3 +411,50 @@ a.stat-card:hover { transform: translateY(-2px); border-color: var(--brand); }
   .as-row .c-score { grid-area: score; }
   .as-row .lbl { display: inline; color: var(--muted); margin-right: .3rem; }
 }
+
+/* ===== Laporan (tampilan) ===== */
+.rp-card { overflow: hidden; }
+.rp-table th.num, .rp-table td.num { text-align: center; }
+
+/* Nilai berwarna (sama dengan blok Penilaian, aman kalau terdefinisi lagi) */
+.score {
+  display: inline-block; min-width: 3.6rem; text-align: center;
+  padding: .2rem .6rem; border-radius: .6rem; font-weight: 700; font-size: .95rem;
+}
+.score-ok  { background: var(--ok-soft);  color: #047857; }
+.score-mid { background: var(--mid-soft); color: #b45309; }
+.score-low { background: var(--low-soft); color: #b91c1c; }
+
+/* Statistik mini di kartu HP */
+.rp-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; text-align: center; }
+.rp-mini > div { background: #f9fafb; border-radius: .7rem; padding: .5rem .25rem; }
+.rp-mini b { display: block; font-size: 1.1rem; }
+.rp-mini span { font-size: .68rem; color: var(--muted); }
+
+/* Elemen khusus cetak: tersembunyi di layar */
+.print-head, .print-sign { display: none; }
+
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #fff !important; }
+  .topbar, .no-print { display: none !important; }
+  main.container { max-width: 100% !important; padding: 0 !important; }
+
+  .print-head { display: block; margin-bottom: 12px; }
+  .print-head h2 { margin: 0 0 4px; font-size: 20px; }
+  .print-head div { font-size: 12px; color: #333; }
+
+  .rp-card { box-shadow: none !important; border: 0 !important; }
+  /* paksa tabel tampil walau lebar halaman cetak sempit */
+  .d-none.d-md-block { display: block !important; }
+  .d-md-none { display: none !important; }
+
+  .rp-table { font-size: 11px; border-collapse: collapse; }
+  .rp-table th, .rp-table td { border: 1px solid #999 !important; padding: 5px 7px !important; background: #fff !important; color: #000 !important; }
+  .rp-table thead { display: table-header-group; }
+  .rp-table tr { page-break-inside: avoid; }
+  .rp-table .avatar { display: none; }
+  .rp-table .chip, .rp-table .score { background: none !important; color: #000 !important; padding: 0; min-width: 0; font-weight: 600; }
+
+  .print-sign { display: block; margin-top: 28px; padding-right: 30px; text-align: right; font-size: 12px; page-break-inside: avoid; }
+}
