@@ -172,3 +172,32 @@ a.stat-card:hover { transform: translateY(-2px); border-color: var(--brand); }
   .loc-search-group .btn { flex: 1 1 auto; border-radius: .65rem !important; }
   #loc-map { height: 320px !important; }
 }
+
+/* ===== Absensi (tampilan) ===== */
+.today-card { border-left: 5px solid var(--brand); }
+.today-date { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+.time-box { min-width: 92px; padding: .6rem .9rem; border-radius: .8rem; background: var(--brand-soft); text-align: center; }
+.time-box strong { font-size: 1.15rem; }
+.today-action { min-width: 180px; }
+
+/* Kotak status lokasi: JS mengganti className #geo-status, jadi gaya lewat #geo-box */
+.geo-title { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: .4rem; }
+#geo-box .alert {
+  border: 0;
+  border-left: 5px solid #9ca3af;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: .9rem 1.1rem;
+  font-size: .92rem;
+}
+#geo-box .alert-secondary { border-left-color: #9ca3af; }
+#geo-box .alert-info    { border-left-color: var(--info); }
+#geo-box .alert-success { border-left-color: var(--ok); }
+#geo-box .alert-warning { border-left-color: var(--mid); }
+#geo-box .alert-danger  { border-left-color: var(--low); }
+
+@media (max-width: 575.98px) {
+  .today-action { width: 100%; min-width: 0; }
+  .time-box { flex: 1; }
+  .today-card .d-flex.gap-2 { width: 100%; }
+}
