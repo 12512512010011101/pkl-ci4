@@ -458,3 +458,60 @@ a.stat-card:hover { transform: translateY(-2px); border-color: var(--brand); }
 
   .print-sign { display: block; margin-top: 28px; padding-right: 30px; text-align: right; font-size: 12px; page-break-inside: avoid; }
 }
+
+/* ===== Data Siswa (tampilan) ===== */
+
+/* Filter status (sama dengan blok lain, aman kalau terdefinisi lagi) */
+.pill {
+  display: inline-block; border: 1px solid var(--line); background: #fff; color: var(--muted);
+  border-radius: 999px; padding: .3rem .85rem; font-size: .8rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: .15s;
+}
+.pill:hover { border-color: var(--brand); color: var(--brand); }
+.pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pill-n { margin-left: .25rem; opacity: .7; font-weight: 500; }
+
+/* Tombol lembut untuk aksi baris */
+.btn-soft { background: var(--brand-soft); color: var(--brand); border: 0; }
+.btn-soft:hover { background: var(--brand); color: #fff; }
+.btn-soft-danger { background: var(--low-soft); color: #b91c1c; border: 0; }
+.btn-soft-danger:hover { background: var(--low); color: #fff; }
+
+/* Bar progres warna brand */
+.pbar.brand > span { background: var(--brand); }
+
+/* Daftar siswa */
+.sd-card { overflow: hidden; }
+.sd-head, .sd-row { display: grid; align-items: center; gap: .9rem; padding: .85rem 1rem; }
+.sd-cols { grid-template-columns: minmax(200px, 2fr) 150px minmax(130px, 1.3fr) minmax(210px, 2fr) 140px; }
+.sd-head {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--muted); font-weight: 600; background: #f9fafb; border-bottom: 1px solid var(--line);
+}
+.sd-row { border-top: 1px solid var(--line); transition: background .12s; }
+.sd-row:hover { background: #fafbff; }
+.sd-row .lbl { display: none; }
+.sd-row .c-id .chip { margin-top: .15rem; }
+.sd-row .c-act { text-align: right; white-space: nowrap; }
+
+@media (max-width: 991.98px) {
+  .sd-cols { grid-template-columns: minmax(180px, 2fr) 130px minmax(180px, 2fr) 130px; }
+  .sd-head > :nth-child(3), .sd-row .c-co { display: none; }
+}
+
+@media (max-width: 767.98px) {
+  .sd-head { display: none; }
+  .sd-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "user id" "co co" "period period" "act act";
+    gap: .5rem .75rem;
+  }
+  .sd-row .c-user   { grid-area: user; min-width: 0; }
+  .sd-row .c-id     { grid-area: id; text-align: right; }
+  .sd-row .c-co     { grid-area: co; display: block; font-size: .88rem; }
+  .sd-row .c-period { grid-area: period; }
+  .sd-row .c-act    { grid-area: act; text-align: left; display: flex; gap: .5rem; }
+  .sd-row .c-act > .btn, .sd-row .c-act > form { flex: 1; }
+  .sd-row .c-act > form .btn { width: 100%; }
+  .sd-row .lbl { display: inline; color: var(--muted); margin-right: .3rem; }
+}
