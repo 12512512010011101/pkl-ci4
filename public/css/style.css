@@ -356,3 +356,58 @@ a.stat-card:hover { transform: translateY(-2px); border-color: var(--brand); }
   .c-act .btn { flex: 1; }
   .c-act.no-act { display: none; }
 }
+
+/* ===== Penilaian (tampilan) ===== */
+.i-low { background: var(--low-soft); }
+
+/* Filter status (sama dengan blok Absensi/Jurnal/Izin, aman kalau terdefinisi lagi) */
+.pill {
+  display: inline-block; border: 1px solid var(--line); background: #fff; color: var(--muted);
+  border-radius: 999px; padding: .3rem .85rem; font-size: .8rem; font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: .15s;
+}
+.pill:hover { border-color: var(--brand); color: var(--brand); }
+.pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* Daftar penilaian */
+.as-card { overflow: hidden; }
+.as-head, .as-row { display: grid; align-items: center; gap: .75rem; padding: .8rem 1rem; }
+.as-cols { grid-template-columns: minmax(180px, 2fr) minmax(140px, 1.5fr) minmax(160px, 1.6fr) 120px; }
+.as-head {
+  font-size: .72rem; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--muted); font-weight: 600; background: #f9fafb; border-bottom: 1px solid var(--line);
+}
+.as-row { border-top: 1px solid var(--line); transition: background .12s; }
+.as-row:hover { background: #fafbff; }
+.as-row .lbl { display: none; }
+.c-act { text-align: right; white-space: nowrap; }
+
+.score {
+  display: inline-block; min-width: 3.6rem; text-align: center;
+  padding: .2rem .6rem; border-radius: .6rem; font-weight: 700; font-size: .95rem;
+}
+.score-ok  { background: var(--ok-soft);  color: #047857; }
+.score-mid { background: var(--mid-soft); color: #b45309; }
+.score-low { background: var(--low-soft); color: #b91c1c; }
+
+/* Nilai akhir langsung (form) */
+.score-big { font-size: 3rem; font-weight: 800; line-height: 1.1; margin-top: .25rem; }
+.score-big.text-ok  { color: var(--ok); }
+.score-big.text-mid { color: var(--mid); }
+.score-big.text-low { color: var(--low); }
+.score-live .pbar span { transition: width .25s ease; }
+@media (min-width: 992px) { .score-live { position: sticky; top: 84px; } }
+
+@media (max-width: 767.98px) {
+  .as-head { display: none; }
+  .as-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "user act" "co co" "score score";
+    gap: .5rem .75rem;
+  }
+  .as-row .c-user  { grid-area: user; min-width: 0; }
+  .as-row .c-act   { grid-area: act; }
+  .as-row .c-co    { grid-area: co; font-size: .88rem; }
+  .as-row .c-score { grid-area: score; }
+  .as-row .lbl { display: inline; color: var(--muted); margin-right: .3rem; }
+}
